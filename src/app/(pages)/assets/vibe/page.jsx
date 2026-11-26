@@ -170,6 +170,8 @@ export default function Nfts() {
               json.key = `X${t}`;
               json.id = Number(token.tokenId);
               json.denomination = Number(token.denomination);
+              // Serve denomination art locally; the on-chain metadata points at a dead S3 bucket.
+              json.image = `/images/vibe/${json.denomination}.png`;
               json.claimed = Number(token.claimed);
 
               switch(json.denomination) {

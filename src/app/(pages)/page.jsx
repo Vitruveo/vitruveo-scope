@@ -1,6 +1,7 @@
 "use client";
 import React from "react";
 import PageContainer from "@/app/(pages)/components/container/PageContainer";
+import ThanksgivingVibe from "@/app/(pages)/components/promo/ThanksgivingVibe";
 import Link from "next/link";
 
 import { Typography, Box, Grid, Chip } from "@mui/material";
@@ -106,6 +107,9 @@ const pillars = [
 export default function Dashboard() {
   return (
     <PageContainer title="VTRU Scope" description="VTRU Scope by Vitruveo">
+      {/* Thanksgiving VIBE promo */}
+      <ThanksgivingVibe />
+
       {/* Hero */}
       <Box
         sx={{

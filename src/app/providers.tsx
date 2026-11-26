@@ -13,6 +13,7 @@ import {
 import { configureChains, createConfig, WagmiConfig } from 'wagmi';
 import { bsc } from 'wagmi/chains';
 import { publicProvider } from 'wagmi/providers/public';
+import { jsonRpcProvider } from 'wagmi/providers/jsonRpc';
 import { usePathname } from 'next/navigation';
 
 import merge from 'lodash.merge';
@@ -81,7 +82,13 @@ function buildWagmi(includeBsc: boolean) {
   const baseChains = process.env.NEXT_PUBLIC_IS_TESTNET == "true" ? [vitruveoTestnet] : [vitruveo];
   const { chains, publicClient, webSocketPublicClient } = configureChains(
     includeBsc ? [...baseChains, bsc] : baseChains,
-    [publicProvider()]
+    [
+      // Pin BSC to a keyless RPC; wagmi's default (rpc.ankr.com/bsc) now requires an API key.
+      jsonRpcProvider({
+        rpc: (chain) => (chain.id === bsc.id ? { http: 'https://bsc-dataseed1.binance.org' } : null),
+      }),
+      publicProvider(),
+    ]
   );
   const { wallets } = getDefaultWallets({ appName, projectId, chains });
   const connectors = connectorsForWallets([...wallets]);
@@ -99,7 +106,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
   React.useEffect(() => setMounted(true), []);
 
   const pathname = usePathname();
-  const includeBsc = !!pathname && pathname.startsWith('/bridge');
+  // BSC is needed on the bridge, and on the dashboard home ("/") for the Thanksgiving VIBE promo.
+  const includeBsc = !!pathname && (pathname.startsWith('/bridge') || pathname === '/');
   const { wagmiConfig, chains } = React.useMemo(() => buildWagmi(includeBsc), [includeBsc]);
 
   return (
