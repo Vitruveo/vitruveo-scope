@@ -202,6 +202,11 @@ function BuyPanel() {
   const cost = isTest ? 1 : units > 0 ? units * PRICE_USD : 0;
   const nftCount = isTest ? 0 : units > 0 ? Math.floor(units / UNITS_PER_NFT) : 0;
 
+  // Opening time in the viewer's local timezone (with tz label), so the bare UTC date isn't ambiguous.
+  const opensLocal = new Date(SALE_START * 1000).toLocaleString(undefined, {
+    month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+  });
+
   React.useEffect(() => {
     let on = true;
     (async () => {
@@ -311,7 +316,7 @@ function BuyPanel() {
       )}
       {!isTest && beforeStart && (
         <Alert severity="info" sx={{ mb: 2 }}>
-          Opens Nov 27 · {cd.d}d {cd.h}h {cd.m}m {cd.s}s
+          Opens {opensLocal} · {cd.d}d {cd.h}h {cd.m}m {cd.s}s
         </Alert>
       )}
       {!isTest && afterEnd && <Alert severity="warning" sx={{ mb: 2 }}>This promotion has ended.</Alert>}
@@ -384,7 +389,7 @@ function BuyPanel() {
             "&:hover": { bgcolor: BRAND_LIGHT },
           }}
         >
-          {busy ? "Processing…" : windowOpen ? `Buy ${units || 0} VIBE` : "Opens Nov 27"}
+          {busy ? "Processing…" : windowOpen ? `Buy ${units || 0} VIBE` : `Opens ${opensLocal}`}
         </Button>
       )}
 
