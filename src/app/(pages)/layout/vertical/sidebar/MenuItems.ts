@@ -204,6 +204,14 @@ const Menuitems: MenuitemsType[] = [
     chipColor: "secondary",
   },
   {
+    id: uniqueId(),
+    title: "Chain Snapshots",
+    icon: IconClockStar,
+    href: "https://snapshot.vitruveo.ai",
+    external: true,
+    chipColor: "secondary",
+  },
+  {
     id:uniqueId(),
     title: "Info",
     icon: IconPackage,
