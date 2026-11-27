@@ -35,11 +35,6 @@ const PRICE_USD = 4; // $/unit
 const UNITS_PER_NFT = 25;
 const BSC_CHAIN_ID = 56;
 
-// Turkey hero video. Drop the file at vitruveo-scope/public/promo/thanksgiving-turkey.mp4
-// (optional poster image alongside it). Loops muted; no controls.
-const TURKEY_VIDEO = "/promo/VIBE-Electric-Ring.mp4";
-const TURKEY_POSTER = "";
-
 // BSC canonical (Binance-Peg) USDT — 18 decimals.
 const USDT_BSC = "0x55d398326f99059fF775485246999027B3197955";
 // PromoSale proxy on BSC. Filled in at deploy; empty keeps the panel in preview mode.
@@ -70,6 +65,8 @@ const PROMO_ABI = [
   },
   { name: "isActive", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "bool" }] },
   { name: "remainingUnits", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { name: "totalUnits", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
+  { name: "maxUnits", type: "function", stateMutability: "view", inputs: [], outputs: [{ type: "uint256" }] },
   {
     name: "quote",
     type: "function",
@@ -104,8 +101,93 @@ function useCountdown(targetSec) {
 
 /* ----------------------------- Turkey ----------------------------- */
 
+function SoldProgress() {
+  const [sold, setSold] = React.useState(null);
+  const [max, setMax] = React.useState(null);
+
+  React.useEffect(() => {
+    let on = true;
+    (async () => {
+      if (!PROMO_SALE) return;
+      try {
+        const [t, m] = await Promise.all([
+          readContract({ address: PROMO_SALE, abi: PROMO_ABI, functionName: "totalUnits", chainId: BSC_CHAIN_ID }),
+          readContract({ address: PROMO_SALE, abi: PROMO_ABI, functionName: "maxUnits", chainId: BSC_CHAIN_ID }),
+        ]);
+        if (on) { setSold(Number(t)); setMax(Number(m)); }
+      } catch (_) {}
+    })();
+    const id = setInterval(() => {
+      if (!PROMO_SALE) return;
+      readContract({ address: PROMO_SALE, abi: PROMO_ABI, functionName: "totalUnits", chainId: BSC_CHAIN_ID })
+        .then((t) => on && setSold(Number(t)))
+        .catch(() => {});
+    }, 30000);
+    return () => { on = false; clearInterval(id); };
+  }, []);
+
+  if (sold == null || !max) return null;
+  const pct = Math.min(100, (sold / max) * 100);
+  const shown = Math.max(pct, sold > 0 ? 1.5 : 0); // keep a sliver visible once any sell through
+
+  return (
+    <Box sx={{ width: "100%", maxWidth: 460, mx: "auto", mt: 3 }}>
+      <Stack direction="row" alignItems="baseline" justifyContent="space-between" sx={{ mb: 1 }}>
+        <Typography sx={{ color: "#fff", fontWeight: 800, fontSize: { xs: 22, md: 26 }, lineHeight: 1 }}>
+          {sold.toLocaleString()}
+          <Typography component="span" sx={{ color: "rgba(255,255,255,0.55)", fontWeight: 600, fontSize: { xs: 15, md: 17 }, ml: 0.75 }}>
+            / {max.toLocaleString()} units sold
+          </Typography>
+        </Typography>
+        <Typography sx={{ color: AMBER, fontWeight: 800, fontSize: { xs: 18, md: 22 }, lineHeight: 1 }}>
+          {pct < 0.1 ? "<0.1" : pct.toFixed(pct < 10 ? 1 : 0)}%
+        </Typography>
+      </Stack>
+      <Box
+        sx={{
+          height: 22,
+          borderRadius: 999,
+          overflow: "hidden",
+          background: "rgba(255,255,255,0.08)",
+          border: "1px solid rgba(255,255,255,0.12)",
+        }}
+      >
+        <Box
+          sx={{
+            height: "100%",
+            width: `${shown}%`,
+            borderRadius: 999,
+            background: `linear-gradient(90deg, ${BRAND} 0%, ${BRAND_LIGHT} 60%, ${AMBER} 100%)`,
+            boxShadow: `0 0 18px -2px ${BRAND_LIGHT}`,
+            transition: "width 0.6s ease",
+          }}
+        />
+      </Box>
+    </Box>
+  );
+}
+
 function EngineTurkey() {
   return (
+    <Stack alignItems="center" sx={{ width: "100%" }}>
+    <Typography
+      sx={{
+        maxWidth: 460,
+        mx: "auto",
+        mb: 2.5,
+        textAlign: "center",
+        color: "rgba(255,255,255,0.92)",
+        fontSize: { xs: 20, md: 25 },
+        lineHeight: 1.4,
+        fontWeight: 700,
+      }}
+    >
+      The success of this campaign determines if Vitruveo thrives with a vibrant
+      ecosystem, or fades away.{" "}
+      <Box component="span" sx={{ color: AMBER, fontWeight: 800 }}>
+        You make the decision.
+      </Box>
+    </Typography>
     <Box
       aria-label="Thanksgiving VIBE turkey"
       sx={{
@@ -123,22 +205,121 @@ function EngineTurkey() {
       }}
     >
       <Box
-        component="video"
-        src={TURKEY_VIDEO}
-        poster={TURKEY_POSTER}
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="auto"
-        sx={{
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-          display: "block",
-        }}
-      />
+        component="svg"
+        viewBox="0 0 400 400"
+        role="img"
+        aria-label="VIBE"
+        sx={{ width: "100%", height: "100%", display: "block" }}
+      >
+        <defs>
+          <radialGradient id="vibeBg" cx="0.5" cy="0.42" r="0.75">
+            <stop offset="0" stopColor="#241043" />
+            <stop offset="0.6" stopColor="#120a22" />
+            <stop offset="1" stopColor="#060409" />
+          </radialGradient>
+
+          {/* flowing, repeating color band swept across the letters */}
+          <linearGradient id="vibeText" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="220" y2="0" spreadMethod="repeat">
+            <stop offset="0" stopColor={BRAND} />
+            <stop offset="0.25" stopColor={BRAND_LIGHT} />
+            <stop offset="0.5" stopColor={AMBER} />
+            <stop offset="0.75" stopColor={RUST} />
+            <stop offset="1" stopColor={BRAND} />
+            <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="220 0" dur="3.5s" repeatCount="indefinite" />
+          </linearGradient>
+
+          <linearGradient id="vibeSheen" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="120" y2="0">
+            <stop offset="0" stopColor="#fff" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#fff" stopOpacity="0.85" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+            <animateTransform attributeName="gradientTransform" type="translate" from="-160 0" to="420 0" dur="4.5s" repeatCount="indefinite" />
+          </linearGradient>
+
+          <filter id="vibeBoltGlow" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="6" />
+          </filter>
+
+          <style>{`
+            @keyframes vibeBob0 { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-16px) scale(1.06); } }
+            @keyframes vibeBob1 { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-16px) scale(1.06); } }
+          `}</style>
+        </defs>
+
+        <rect width="400" height="400" fill="url(#vibeBg)" />
+
+        {/* lightning strikes: colored glow halo + bright white core, double-flash then dark */}
+        <g strokeLinejoin="round" strokeLinecap="round" fill="none">
+          <g opacity="0">
+            <animate attributeName="opacity" values="0;0;1;0.25;0.9;0;0;0;0" keyTimes="0;0.1;0.13;0.17;0.21;0.28;0.6;0.9;1" dur="4.2s" repeatCount="indefinite" />
+            <rect width="400" height="400" fill="#b58bf0" opacity="0.08" />
+            <g stroke={BRAND_LIGHT} filter="url(#vibeBoltGlow)">
+              <path d="M118 -10 L138 58 L104 92 L150 142 L112 190 L156 246 L124 300 L160 360 L138 410" strokeWidth="8" />
+              <path d="M150 142 L190 170 L168 212" strokeWidth="5" />
+            </g>
+            <g stroke="#fff">
+              <path d="M118 -10 L138 58 L104 92 L150 142 L112 190 L156 246 L124 300 L160 360 L138 410" strokeWidth="2.4" />
+              <path d="M150 142 L190 170 L168 212" strokeWidth="1.6" />
+            </g>
+          </g>
+
+          <g opacity="0">
+            <animate attributeName="opacity" values="0;0;1;0.2;0.85;0;0;0;0" keyTimes="0;0.52;0.55;0.59;0.63;0.7;0.85;0.95;1" dur="5.6s" repeatCount="indefinite" />
+            <rect width="400" height="400" fill="#f0c070" opacity="0.07" />
+            <g stroke={AMBER} filter="url(#vibeBoltGlow)">
+              <path d="M298 -10 L280 66 L320 104 L278 150 L316 206 L274 258 L312 320 L286 392" strokeWidth="8" />
+              <path d="M278 150 L240 176 L262 214" strokeWidth="5" />
+            </g>
+            <g stroke="#fff">
+              <path d="M298 -10 L280 66 L320 104 L278 150 L316 206 L274 258 L312 320 L286 392" strokeWidth="2.4" />
+              <path d="M278 150 L240 176 L262 214" strokeWidth="1.6" />
+            </g>
+          </g>
+        </g>
+
+        {[
+          { ch: "V", x: 58 },
+          { ch: "I", x: 143 },
+          { ch: "B", x: 232 },
+          { ch: "E", x: 344 },
+        ].map((l, i) => (
+          <g
+            key={l.ch}
+            style={{
+              transformBox: "fill-box",
+              transformOrigin: "center",
+              animation: `vibeBob${i % 2} 2.2s ease-in-out ${i * 0.22}s infinite`,
+            }}
+          >
+            <text
+              x={l.x}
+              y="206"
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontFamily="'Inter','Helvetica Neue',Arial,sans-serif"
+              fontWeight="800"
+              fontSize="150"
+              fill="url(#vibeText)"
+            >
+              {l.ch}
+            </text>
+            <text
+              x={l.x}
+              y="206"
+              textAnchor="middle"
+              dominantBaseline="central"
+              fontFamily="'Inter','Helvetica Neue',Arial,sans-serif"
+              fontWeight="800"
+              fontSize="150"
+              fill="url(#vibeSheen)"
+            >
+              {l.ch}
+            </text>
+          </g>
+        ))}
+      </Box>
     </Box>
+    <SoldProgress />
+    </Stack>
   );
 }
 
@@ -189,7 +370,6 @@ function BuyPanel() {
   const cd = useCountdown(SALE_START);
 
   const [units, setUnits] = React.useState(25);
-  const [remaining, setRemaining] = React.useState(null);
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState(null);
 
@@ -207,17 +387,6 @@ function BuyPanel() {
     month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short",
   });
 
-  React.useEffect(() => {
-    let on = true;
-    (async () => {
-      if (!live) return;
-      try {
-        const r = await readContract({ address: PROMO_SALE, abi: PROMO_ABI, functionName: "remainingUnits", chainId: BSC_CHAIN_ID });
-        if (on) setRemaining(Number(r));
-      } catch (_) {}
-    })();
-    return () => { on = false; };
-  }, [live, busy]);
 
   async function handleBuy() {
     setMsg(null);
@@ -399,12 +568,6 @@ function BuyPanel() {
         </Typography>
       )}
 
-      {remaining != null && (
-        <Typography sx={{ color: "rgba(255,255,255,0.5)", fontSize: 13, mt: 1.5, textAlign: "center" }}>
-          {remaining.toLocaleString()} units remaining
-        </Typography>
-      )}
-
       {msg && (
         <Alert severity={msg.t} sx={{ mt: 2 }} onClose={() => setMsg(null)}>
           {msg.m}
@@ -476,6 +639,16 @@ export default function ThanksgivingVibe() {
             <BuyPanel />
           </Grid>
         </Grid>
+      </Box>
+
+      <Box sx={{ mt: 3, borderRadius: "24px", overflow: "hidden", lineHeight: 0, border: "1px solid rgba(118,62,189,0.25)" }}>
+        <Box
+          component="iframe"
+          title="VTRU/USDT PancakeSwap chart"
+          src="https://www.dextools.io/widget-chart/en/bnb/pe-light/0x76d6b57b2bfd62b8b936a6e72904a8fa40bcb5dd?theme=dark&chartType=2&chartResolution=30&drawingToolbars=false"
+          allow="clipboard-write"
+          sx={{ width: "100%", height: { xs: 360, md: 500 }, border: 0, display: "block" }}
+        />
       </Box>
     </Box>
   );
