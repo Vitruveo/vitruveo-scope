@@ -13,7 +13,7 @@ import { FlapDisplay, Presets } from 'react-split-flap-effect'
 import { useSearchParams } from "next/navigation";
 import "./theme.css";
 
-import { readContract, writeContract  } from "@wagmi/core";
+import { readContract, writeContract, prepareWriteContract  } from "@wagmi/core";
 import config from "@/app/config/vtru-contracts.json";
 
 import { useAccount } from "wagmi";
@@ -233,13 +233,18 @@ export default function Nfts() {
     processing = true;
 
     try {
-        await writeContract({
+        const prepared = await prepareWriteContract({
             address: config[network].VIBE,
             abi: config.abi.VIBE,
             functionName: "claimRevenueShareByOwner",
-            gas: 1_500_000,
             args: []
             });
+        // gas scales with the number of VIBE NFTs owned; estimate + 30% buffer,
+        // floored at 1.5M so small holders are unaffected.
+        const estimated = prepared?.request?.gas ?? 0n;
+        const buffered = (estimated * 130n) / 100n;
+        const gas = buffered > 1_500_000n ? buffered : 1_500_000n;
+        await writeContract({ ...prepared.request, gas });
         setTimeout(() => {
             window.location.reload()
         }, 6000)
