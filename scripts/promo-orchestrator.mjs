@@ -1,9 +1,9 @@
-// Thanksgiving VIBE promo orchestrator (server-only, standalone).
+// VIBE sale orchestrator (server-only, standalone).
 //
 // Watches PromoSale `Purchased` events on BSC and, for each purchase, runs the
 // four cross-chain fulfillment steps, idempotently and with a durable ledger:
 //
-//   1. BSC      — swap the purchase's $1/unit USDT -> VTRU on PancakeSwap V3.
+//   1. BSC      — swap the purchase's buyback USDT -> VTRU on PancakeSwap V3.
 //   2. Vitruveo — send an equal count of native VTRU from the storage wallet
 //                 into the VIBE pool (VIBE.receive()).
 //   3. Vitruveo — issue `units` of VIBE to the buyer (issueVibeNFTBatch).
@@ -56,6 +56,7 @@ const POOL_FEE = 2500; // 0.25% VTRU/USDT pool (0x76d6B5...)
 const POLL_MS = Number(process.env.POLL_INTERVAL_MS || 15000);
 const SLIPPAGE_BPS = BigInt(process.env.BUYBACK_SLIPPAGE_BPS || 100);
 const CONFIRMATIONS = Number(process.env.PROMO_CONFIRMATIONS || 3);
+const SCAN_CHUNK = Number(process.env.PROMO_SCAN_CHUNK || 2000); // max blocks per eth_getLogs
 const STATE_FILE = process.env.PROMO_STATE_FILE || path.join(__dirname, "..", ".promo", "state.json");
 
 const REQUIRED = ["PROMO_SALE_ADDRESS", "BUYBACK_PRIVATE_KEY", "STORAGE_PRIVATE_KEY", "GRANTER_PRIVATE_KEY", "AIWARS_PRIVATE_KEY"];
@@ -198,8 +199,12 @@ async function processPurchase(state, ev) {
   const nftCount = Number(ev.args.nftCount);
   log(`purchase #${id} buyer=${buyer} units=${units} nft=${nftCount}`);
 
-  if (!rec.steps.buyback) { rec.steps.buyback = await stepBuyback(BigInt(buybackUsdt)); writeState(state); }
-  if (!rec.steps.pool) { rec.steps.pool = await stepPool(rec.steps.buyback.vtruReceived); writeState(state); }
+  // DEX buyback and the matching pool funding are done manually by the operator; only record what is owed.
+  if (!rec.steps.buyback) { rec.steps.buyback = { manual: true, usdt: ethers.formatUnits(buybackUsdt, 18) }; writeState(state); }
+  if (!rec.steps.pool) { rec.steps.pool = { manual: true, vtru: rec.steps.buyback.vtruReceived ? ethers.formatEther(rec.steps.buyback.vtruReceived) : null }; writeState(state); }
+  if (rec.steps.buyback.manual || rec.steps.pool.manual) {
+    log(`purchase #${id} MANUAL: buyback ${rec.steps.buyback.usdt ?? "done"} USDT; pool ${rec.steps.pool.vtru ?? "match manual buyback"} VTRU`);
+  }
   if (!rec.steps.vibe) { rec.steps.vibe = await stepIssueVibe(buyer, units); writeState(state); }
   if (!rec.steps.nfts) { rec.steps.nfts = await stepMintNfts(buyer, nftCount); writeState(state); }
   rec.done = true;
@@ -209,19 +214,22 @@ async function processPurchase(state, ev) {
 async function tick(state) {
   const head = await bsc.getBlockNumber();
   const safe = head - CONFIRMATIONS;
-  const from = (state.lastBlock || 0) + 1;
-  if (safe < from) return;
-  const events = await promo.queryFilter(promo.filters.Purchased(), from, safe);
-  for (const ev of events) {
-    try {
-      await processPurchase(state, ev);
-    } catch (e) {
-      log(`purchase #${ev.args.purchaseId} FAILED:`, e.shortMessage || e.message, "- will retry next tick");
-      return; // stop advancing lastBlock so this block is retried
+  // Scan in bounded chunks: public BSC RPCs reject wide eth_getLogs ranges.
+  while ((state.lastBlock || 0) + 1 <= safe) {
+    const from = (state.lastBlock || 0) + 1;
+    const to = Math.min(safe, from + SCAN_CHUNK - 1);
+    const events = await promo.queryFilter(promo.filters.Purchased(), from, to);
+    for (const ev of events) {
+      try {
+        await processPurchase(state, ev);
+      } catch (e) {
+        log(`purchase #${ev.args.purchaseId} FAILED:`, e.shortMessage || e.message, "- will retry next tick");
+        return; // stop advancing lastBlock so this block is retried
+      }
     }
+    state.lastBlock = to;
+    writeState(state);
   }
-  state.lastBlock = safe;
-  writeState(state);
 }
 
 async function main() {

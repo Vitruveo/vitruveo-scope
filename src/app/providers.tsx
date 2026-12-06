@@ -106,7 +106,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   React.useEffect(() => setMounted(true), []);
 
   const pathname = usePathname();
-  // BSC is needed on the bridge, and on the dashboard home ("/") for the Thanksgiving VIBE promo.
+  // BSC is needed on the bridge, and on the dashboard home ("/") for the VIBE sale.
   const includeBsc = !!pathname && (pathname.startsWith('/bridge') || pathname === '/');
   const { wagmiConfig, chains } = React.useMemo(() => buildWagmi(includeBsc), [includeBsc]);
 

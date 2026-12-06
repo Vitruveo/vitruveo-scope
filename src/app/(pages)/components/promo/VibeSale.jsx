@@ -17,8 +17,8 @@ import { readContract, writeContract, waitForTransaction } from "@wagmi/core";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 
 /* ------------------------------------------------------------------ *
- * Thanksgiving VIBE promo — dashboard hero.
- * Split layout: animated engine-block turkey (VIBE brand) on the left,
+ * VIBE sale — dashboard hero.
+ * Split layout: animated VIBE wordmark on the left,
  * USDT buy panel (BSC) on the right.
  * ------------------------------------------------------------------ */
 
@@ -27,11 +27,11 @@ const BRAND_LIGHT = "#9B6FD9";
 const AMBER = "#E8A33D";
 const RUST = "#C65A2E";
 
-// Sale window (UTC): Nov 27 2026 00:00 .. Dec 5 2026 23:59
+// Sale window (UTC): Nov 27 2026 00:00 .. Dec 31 2026 23:59:59
 const SALE_START = Date.UTC(2026, 10, 27, 0, 0, 0) / 1000;
-const SALE_END = Date.UTC(2026, 11, 5, 23, 59, 0) / 1000;
+const SALE_END = Date.UTC(2026, 11, 31, 23, 59, 59) / 1000;
 
-const PRICE_USD = 4; // $/unit
+const PRICE_USD = 6; // $/unit
 const UNITS_PER_NFT = 25;
 const BSC_CHAIN_ID = 56;
 
@@ -99,7 +99,7 @@ function useCountdown(targetSec) {
   };
 }
 
-/* ----------------------------- Turkey ----------------------------- */
+/* ------------------------------ Hero ------------------------------ */
 
 function SoldProgress() {
   const [sold, setSold] = React.useState(null);
@@ -167,29 +167,11 @@ function SoldProgress() {
   );
 }
 
-function EngineTurkey() {
+function VibeHero() {
   return (
     <Stack alignItems="center" sx={{ width: "100%" }}>
-    <Typography
-      sx={{
-        maxWidth: 460,
-        mx: "auto",
-        mb: 2.5,
-        textAlign: "center",
-        color: "rgba(255,255,255,0.92)",
-        fontSize: { xs: 20, md: 25 },
-        lineHeight: 1.4,
-        fontWeight: 700,
-      }}
-    >
-      The success of this campaign determines if Vitruveo thrives with a vibrant
-      ecosystem, or fades away.{" "}
-      <Box component="span" sx={{ color: AMBER, fontWeight: 800 }}>
-        You make the decision.
-      </Box>
-    </Typography>
     <Box
-      aria-label="Thanksgiving VIBE turkey"
+      aria-label="VIBE"
       sx={{
         width: "100%",
         maxWidth: 460,
@@ -418,7 +400,7 @@ function BuyPanel() {
         address: PROMO_SALE, abi: PROMO_ABI, functionName: "buy", args: [unitsBn], chainId: BSC_CHAIN_ID,
       });
       await waitForTransaction({ hash: buyHash, chainId: BSC_CHAIN_ID });
-      setMsg({ t: "success", m: `Purchased ${units} VIBE. Your VIBE and any AI Wars NFTs will be airdropped on Vitruveo by Dec 4.` });
+      setMsg({ t: "success", m: `Purchased ${units} VIBE. Your VIBE and any AI Wars NFTs will be airdropped on Vitruveo.` });
     } catch (e) {
       setMsg({ t: "error", m: e?.shortMessage || e?.message || "Transaction failed." });
     } finally {
@@ -438,17 +420,12 @@ function BuyPanel() {
         backdropFilter: "blur(6px)",
       }}
     >
-      <Stack direction="row" spacing={1} sx={{ mb: 1.5 }}>
-        <Chip label="🦃 THANKSGIVING" size="small" sx={{ fontWeight: 700, letterSpacing: 1, color: AMBER, bgcolor: "rgba(232,163,61,0.12)", border: `1px solid rgba(232,163,61,0.4)` }} />
-        <Chip label="STEEP DISCOUNT" size="small" sx={{ fontWeight: 700, letterSpacing: 1, color: BRAND_LIGHT, bgcolor: "rgba(118,62,189,0.14)", border: `1px solid rgba(118,62,189,0.4)` }} />
-      </Stack>
-
       <Typography sx={{ fontSize: { xs: 28, md: 34 }, fontWeight: 800, color: "#fff", lineHeight: 1.1 }}>
         Own a piece of the network
       </Typography>
       <Typography sx={{ color: "rgba(255,255,255,0.7)", mt: 1, mb: 2.5 }}>
-        VIBE at <b style={{ color: "#fff" }}>${PRICE_USD}/unit</b> this Thanksgiving — a steep,
-        time-boxed discount. Every unit is a revenue share in Vitruveo that starts paying you back.
+        VIBE at <b style={{ color: "#fff" }}>${PRICE_USD}/unit</b>. Every unit is a revenue share in
+        Vitruveo that starts paying you back.
       </Typography>
 
       <Stack spacing={1.25} sx={{ mb: 2.5 }}>
@@ -456,7 +433,7 @@ function BuyPanel() {
           icon="📈"
           accent={BRAND_LIGHT}
           title="Every purchase lifts VTRU"
-          body="A quarter of what you pay is used to buy VTRU on the open market, and a matching amount of VTRU is paired into the VIBE pool. Your buy is immediate demand on the token."
+          body="A portion of what you pay is used to buy VTRU on the open market, and a matching amount of VTRU is paired into the VIBE pool. Your buy is immediate demand on the token."
         />
         <ValueProp
           icon="💰"
@@ -577,7 +554,7 @@ function BuyPanel() {
   );
 }
 
-export default function ThanksgivingVibe() {
+export default function VibeSale() {
   return (
     <Box
       sx={{
@@ -589,18 +566,6 @@ export default function ThanksgivingVibe() {
       }}
     >
       <Box sx={{ textAlign: "center", maxWidth: "820px", mx: "auto", mb: { xs: 3, md: 4 }, px: 2 }}>
-        <Chip
-          label="🦃 LIMITED TIME · ENDS DEC 5"
-          sx={{
-            mb: 3,
-            letterSpacing: "2px",
-            fontSize: "11px",
-            fontWeight: 700,
-            color: AMBER,
-            bgcolor: "rgba(232,163,61,0.12)",
-            border: "1px solid rgba(232,163,61,0.4)",
-          }}
-        />
         <Typography
           component="h2"
           sx={{
@@ -614,11 +579,7 @@ export default function ThanksgivingVibe() {
             backgroundClip: "text",
           }}
         >
-          Thanksgiving VIBE
-        </Typography>
-        <Typography sx={{ color: "rgba(255,255,255,0.7)", fontSize: { xs: "15px", md: "18px" }, lineHeight: 1.6, mt: 3 }}>
-          A steep, time-boxed discount on VIBE — Vitruveo&apos;s revenue-sharing engine. Every
-          purchase buys back VTRU and hands you a share of revenue already accrued.
+          VIBE sale
         </Typography>
       </Box>
 
@@ -633,7 +594,7 @@ export default function ThanksgivingVibe() {
       >
         <Grid container alignItems="center">
           <Grid item xs={12} md={6} sx={{ p: { xs: 2, md: 4 } }}>
-            <EngineTurkey />
+            <VibeHero />
           </Grid>
           <Grid item xs={12} md={6} sx={{ p: { xs: 2, md: 4 } }}>
             <BuyPanel />
