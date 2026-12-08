@@ -81,9 +81,6 @@ export default function ViberatorBanner({ sx }) {
             </Box>
             <Box component="span" sx={{ color: "#fff" }}>rator</Box>
           </Typography>
-          <Typography sx={{ fontFamily: "monospace", color: "#b4a3d6", fontSize: 12, letterSpacing: "2px", mt: 0.75 }}>
-            INCOME BUILDING ENGINE
-          </Typography>
           <Typography sx={{ color: "rgba(255,255,255,0.75)", fontSize: { xs: 15, md: 17 }, lineHeight: 1.55, mt: 1.25, maxWidth: 560, mx: { xs: "auto", md: 0 } }}>
             A Tetris-style game of hex-digit tiles. Stack 0 to F in rising order across six lanes,
             use VIBE tiles to clear blocked tiles, and climb the leaderboard.
