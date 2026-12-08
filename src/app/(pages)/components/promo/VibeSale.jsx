@@ -131,7 +131,7 @@ function SoldProgress() {
   const shown = Math.max(pct, sold > 0 ? 1.5 : 0); // keep a sliver visible once any sell through
 
   return (
-    <Box sx={{ width: "100%", maxWidth: 460, mx: "auto", mt: 3 }}>
+    <Box sx={{ width: "100%", mt: 2 }}>
       <Stack direction="row" alignItems="baseline" justifyContent="space-between" sx={{ mb: 1 }}>
         <Typography sx={{ color: "#fff", fontWeight: 800, fontSize: { xs: 22, md: 26 }, lineHeight: 1 }}>
           {sold.toLocaleString()}
@@ -174,9 +174,7 @@ function VibeHero() {
       aria-label="VIBE"
       sx={{
         width: "100%",
-        maxWidth: 460,
-        mx: "auto",
-        aspectRatio: "1 / 1",
+        aspectRatio: "16 / 9",
         borderRadius: "20px",
         overflow: "hidden",
         position: "relative",
@@ -188,7 +186,7 @@ function VibeHero() {
     >
       <Box
         component="svg"
-        viewBox="0 0 400 400"
+        viewBox="0 94 400 225"
         role="img"
         aria-label="VIBE"
         sx={{ width: "100%", height: "100%", display: "block" }}
@@ -342,6 +340,37 @@ function ValueProp({ icon, title, body, accent }) {
   );
 }
 
+function ValueProps() {
+  return (
+        <Box sx={{ display: "grid", gap: 1.5, gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" } }}>
+          <ValueProp
+            icon="📈"
+            accent={BRAND_LIGHT}
+            title="Every purchase lifts VTRU"
+            body="A portion of what you pay is used to buy VTRU on the open market, and a matching amount of VTRU is paired into the VIBE pool. Your buy is immediate demand on the token."
+          />
+          <ValueProp
+            icon="💰"
+            accent={AMBER}
+            title="Claims are already waiting"
+            body="VIBE revenue has been accruing since day one. The moment you hold a unit, its full share of everything collected so far is yours to claim — you're buying the backlog, not starting from zero."
+          />
+          <ValueProp
+            icon="🎁"
+            accent={RUST}
+            title="Free AI Wars NFTs"
+            body={
+              <>
+                1 free{" "}
+                <a href="https://www.epicaiwars.com" target="_blank" rel="noopener noreferrer" style={{ color: BRAND_LIGHT, textDecoration: "underline" }}>AI Wars</a>{" "}
+                Tier&nbsp;1 NFT for every {UNITS_PER_NFT} units in a single purchase.
+              </>
+            }
+          />
+        </Box>
+  );
+}
+
 /* --------------------------- Buy panel ---------------------------- */
 
 function BuyPanel() {
@@ -420,6 +449,9 @@ function BuyPanel() {
         backdropFilter: "blur(6px)",
       }}
     >
+      <Typography sx={{ color: AMBER, fontWeight: 700, letterSpacing: "2px", fontSize: 12, mb: 1 }}>
+        VIBE SALE
+      </Typography>
       <Typography sx={{ fontSize: { xs: 28, md: 34 }, fontWeight: 800, color: "#fff", lineHeight: 1.1 }}>
         Own a piece of the network
       </Typography>
@@ -427,33 +459,6 @@ function BuyPanel() {
         VIBE at <b style={{ color: "#fff" }}>${PRICE_USD}/unit</b>. Every unit is a revenue share in
         Vitruveo that starts paying you back.
       </Typography>
-
-      <Stack spacing={1.25} sx={{ mb: 2.5 }}>
-        <ValueProp
-          icon="📈"
-          accent={BRAND_LIGHT}
-          title="Every purchase lifts VTRU"
-          body="A portion of what you pay is used to buy VTRU on the open market, and a matching amount of VTRU is paired into the VIBE pool. Your buy is immediate demand on the token."
-        />
-        <ValueProp
-          icon="💰"
-          accent={AMBER}
-          title="Claims are already waiting"
-          body="VIBE revenue has been accruing since day one. The moment you hold a unit, its full share of everything collected so far is yours to claim — you're buying the backlog, not starting from zero."
-        />
-        <ValueProp
-          icon="🎁"
-          accent={RUST}
-          title="Free AI Wars NFTs"
-          body={
-            <>
-              1 free{" "}
-              <a href="https://www.epicaiwars.com" target="_blank" rel="noopener noreferrer" style={{ color: BRAND_LIGHT, textDecoration: "underline" }}>AI Wars</a>{" "}
-              Tier&nbsp;1 NFT for every {UNITS_PER_NFT} units in a single purchase.
-            </>
-          }
-        />
-      </Stack>
 
       {isTest && (
         <Alert severity="success" sx={{ mb: 2 }}>
@@ -565,24 +570,6 @@ export default function VibeSale() {
         px: { xs: 1, md: 0 },
       }}
     >
-      <Box sx={{ textAlign: "center", maxWidth: "820px", mx: "auto", mb: { xs: 3, md: 4 }, px: 2 }}>
-        <Typography
-          component="h2"
-          sx={{
-            fontSize: { xs: "38px", sm: "48px", md: "60px" },
-            fontWeight: 800,
-            lineHeight: 1.15,
-            pb: "0.12em",
-            background: `linear-gradient(120deg, #ffffff 0%, ${BRAND_LIGHT} 100%)`,
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-          }}
-        >
-          VIBE sale
-        </Typography>
-      </Box>
-
       <Box
         sx={{
           borderRadius: "24px",
@@ -600,6 +587,9 @@ export default function VibeSale() {
             <BuyPanel />
           </Grid>
         </Grid>
+        <Box sx={{ px: { xs: 2, md: 4 }, pb: { xs: 2, md: 4 } }}>
+          <ValueProps />
+        </Box>
       </Box>
 
       <Box sx={{ mt: 3, borderRadius: "24px", overflow: "hidden", lineHeight: 0, border: "1px solid rgba(118,62,189,0.25)" }}>
