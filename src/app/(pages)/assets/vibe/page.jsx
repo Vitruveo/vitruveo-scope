@@ -7,6 +7,7 @@ import { styled } from "@mui/material/styles";
 import Breadcrumb from "@/app/(pages)/layout/shared/breadcrumb/Breadcrumb";
 import PageContainer from "@/app/(pages)/components/container/PageContainer";
 import VibeNFTCard from "@/app/(pages)/components/widgets/cards/VibeNFTCard";
+import ViberatorBanner from "@/app/(pages)/components/promo/ViberatorBanner";
 import DenomCard from '@/app/(pages)/components/vibe/DenomCard';
 
 import { FlapDisplay, Presets } from 'react-split-flap-effect'
@@ -484,6 +485,7 @@ export default function Nfts() {
   return (
     <PageContainer title="VTRU Scope" description="View all VIBE Digital Assets">
       <Breadcrumb title="VIBE (Vitruveo Income Building Engine)" items={breadcrumb} />
+      <ViberatorBanner />
 
       {nfts.length == 0 ? (
         account == null ? (
