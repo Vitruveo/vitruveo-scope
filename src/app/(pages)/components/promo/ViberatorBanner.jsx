@@ -4,7 +4,7 @@ import React from "react";
 import { Box, Stack, Typography, Button } from "@mui/material";
 
 /* ------------------------------------------------------------------ *
- * VIBErator banner — links to the VIBErator hex-tile game.
+ * VIBErator banner — links to the VIBErator game.
  * Used on the dashboard home and the VIBE assets page.
  * ------------------------------------------------------------------ */
 
@@ -14,51 +14,28 @@ const BRAND_LIGHT = "#9B6FD9";
 const AMBER = "#E8A33D";
 const RUST = "#C65A2E";
 
-// Flat-top hexagon path, unit radius 1 centered at 0,0.
-const HEX = "M1 0 L0.5 0.866 L-0.5 0.866 L-1 0 L-0.5 -0.866 L0.5 -0.866 Z";
+const CYAN = "#00e5ff";
+const MAGENTA = "#ff2bd6";
 
-// Decorative tile stack: [col, row, label, kind]
-const TILES = [
-  [0, 0, "3", "n"], [1, 0, "7", "n"], [2, 0, "A", "n"], [3, 0, "VIBE", "v"],
-  [0, 1, "1", "n"], [1, 1, "", "g"], [2, 1, "C", "n"], [3, 1, "F", "n"],
-  [0, 2, "0", "n"], [1, 2, "5", "n"], [2, 2, "AI", "a"], [3, 2, "E", "n"],
-];
-
-function HexStack() {
-  const R = 30;
-  const W = R * 1.5;
-  const H = R * 1.732;
-  const fill = { n: "rgba(118,62,189,0.35)", g: "rgba(255,255,255,0.08)", v: BRAND, a: RUST };
-  const stroke = { n: BRAND_LIGHT, g: "rgba(255,255,255,0.25)", v: AMBER, a: AMBER };
+// VIBErator logomark (from the VIBErator app, src/components/Logo.tsx).
+function ViberatorMark() {
   return (
-    <Box component="svg" viewBox="-40 -40 230 200" aria-hidden sx={{ width: { xs: 200, md: 240 }, height: "auto", flexShrink: 0 }}>
-      <style>{`
-        @keyframes vbDrop { 0% { transform: translateY(-14px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
-        @keyframes vbPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
-      `}</style>
-      {TILES.map(([c, r, label, kind], i) => {
-        const x = c * W;
-        const y = r * H + (c % 2 ? H / 2 : 0);
-        return (
-          <g key={i} transform={`translate(${x} ${y})`}>
-          <g style={{ animation: `vbDrop 0.5s ease-out ${i * 0.06}s both${kind === "v" ? ", vbPulse 2.4s ease-in-out 1s infinite" : ""}` }}>
-            <path d={HEX} transform={`scale(${R - 2})`} fill={fill[kind]} stroke={stroke[kind]} strokeWidth={1.5 / (R - 2)} />
-            {label && (
-              <text
-                textAnchor="middle"
-                dominantBaseline="central"
-                fontFamily="'Inter','Helvetica Neue',Arial,sans-serif"
-                fontWeight="800"
-                fontSize={label.length > 2 ? 13 : 20}
-                fill={kind === "n" ? "#fff" : "#1a1206"}
-              >
-                {label}
-              </text>
-            )}
-          </g>
-          </g>
-        );
-      })}
+    <Box component="svg" viewBox="0 0 64 64" aria-hidden sx={{ width: { xs: 130, md: 160 }, height: "auto", flexShrink: 0, filter: "drop-shadow(0 0 22px rgba(139,76,246,0.45))" }}>
+      <defs>
+        <linearGradient id="vbr-ring" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor={CYAN} />
+          <stop offset="1" stopColor={MAGENTA} />
+        </linearGradient>
+      </defs>
+      <circle cx="32" cy="32" r="27" fill="none" stroke="url(#vbr-ring)" strokeWidth="5" strokeLinecap="round" strokeDasharray="150 30" transform="rotate(-30 32 32)">
+        <animateTransform attributeName="transform" type="rotate" from="-30 32 32" to="330 32 32" dur="12s" repeatCount="indefinite" />
+      </circle>
+      <rect x="25" y="13" width="14" height="14" rx="2.5" fill="#1fb8e0" />
+      <rect x="11" y="25" width="14" height="14" rx="2.5" fill="#4a6cf0" />
+      <rect x="25" y="25" width="14" height="14" rx="2.5" fill="#8b4cf6" />
+      <rect x="39" y="25" width="14" height="14" rx="2.5" fill="#c23ee8" />
+      <rect x="25" y="39" width="14" height="14" rx="2.5" fill="#f03ab4" />
+      <text x="32" y="35.5" textAnchor="middle" fontSize="9" fontWeight="800" fill="#fff" fontFamily="monospace">V</text>
     </Box>
   );
 }
@@ -84,28 +61,31 @@ export default function ViberatorBanner({ sx }) {
         spacing={{ xs: 2, md: 4 }}
         sx={{ p: { xs: 3, md: 4 } }}
       >
-        <HexStack />
+        <ViberatorMark />
 
         <Box sx={{ flex: 1, textAlign: { xs: "center", md: "left" } }}>
           <Typography sx={{ color: AMBER, fontWeight: 700, letterSpacing: "2px", fontSize: 12, mb: 1 }}>
             NEW GAME
           </Typography>
-          <Typography
-            component="h2"
-            sx={{
-              fontSize: { xs: 34, md: 44 },
-              fontWeight: 800,
-              lineHeight: 1.1,
-              background: `linear-gradient(120deg, #ffffff 0%, ${BRAND_LIGHT} 60%, ${AMBER} 100%)`,
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              backgroundClip: "text",
-            }}
-          >
-            VIBErator
+          <Typography component="h2" sx={{ fontSize: { xs: 34, md: 44 }, fontWeight: 800, lineHeight: 1.1, letterSpacing: "-0.5px" }}>
+            <Box
+              component="span"
+              sx={{
+                background: `linear-gradient(90deg, ${CYAN}, #8b4cf6 50%, ${MAGENTA})`,
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+              }}
+            >
+              VIBE
+            </Box>
+            <Box component="span" sx={{ color: "#fff" }}>rator</Box>
+          </Typography>
+          <Typography sx={{ fontFamily: "monospace", color: "#b4a3d6", fontSize: 12, letterSpacing: "2px", mt: 0.75 }}>
+            INCOME BUILDING ENGINE
           </Typography>
           <Typography sx={{ color: "rgba(255,255,255,0.75)", fontSize: { xs: 15, md: 17 }, lineHeight: 1.55, mt: 1.25, maxWidth: 560, mx: { xs: "auto", md: 0 } }}>
-            A Tetris-style game of hex tiles. Stack digits 0 to F in rising order across six lanes,
+            A Tetris-style game of hex-digit tiles. Stack 0 to F in rising order across six lanes,
             use VIBE tiles to clear blocked tiles, and climb the leaderboard.
           </Typography>
           <Stack
