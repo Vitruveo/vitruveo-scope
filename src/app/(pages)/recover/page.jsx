@@ -151,15 +151,16 @@ export default function RecoverFunds() {
   }
 
   return (
-    <PageContainer title="Recover Funds" description="Recover funds from Vitruveo Studio vaults">
+    <PageContainer title="Recover Funds" description="Recover funds from Xibit Studio Vaults">
       <Breadcrumb title="Recover Funds" items={breadcrumb} />
 
       <Paper elevation={0} sx={sectionSx}>
         <Typography variant="h4" fontWeight={700} color="white" mb={1.5}>
-          Claim VTRU from your Vitruveo Studio vault
+          Claim VTRU from your Xibit Studio Vault
         </Typography>
         <Typography sx={bodySx} mb={1}>
-          This page lets artists claim the VTRU held in their Vitruveo Studio creator vault. Each vault&apos;s balance was
+          Xibit was deprecated in December 2025, but the Vitruveo blockchain continues to operate. This page lets
+          artists claim the VTRU held in their Xibit Studio Vault. Each vault&apos;s balance was
           recorded, and any VUSD it held was converted to VTRU at $0.01 per VTRU. The total is sent in VTRU to your wallet
           on the Vitruveo network.
         </Typography>
@@ -202,7 +203,7 @@ export default function RecoverFunds() {
         </Typography>
         <Typography sx={bodySx} mb={2}>
           Connect the wallet you added to your vault in{" "}
-          <Link href="https://studio.vitruveo.xyz" target="_blank" rel="noopener noreferrer" color="#b794f4" underline="hover">Vitruveo Studio</Link>.
+          Xibit Studio.
           Your claimable vaults appear below once it is connected.
         </Typography>
         <Stack direction="row" spacing={2} alignItems="center">
