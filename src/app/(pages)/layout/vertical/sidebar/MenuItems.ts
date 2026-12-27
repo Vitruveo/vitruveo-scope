@@ -205,6 +205,13 @@ const Menuitems: MenuitemsType[] = [
   },
   {
     id: uniqueId(),
+    title: "Recover Funds",
+    icon: IconWallet,
+    href: "/recover",
+    chipColor: "secondary",
+  },
+  {
+    id: uniqueId(),
     title: "Chain Snapshots",
     icon: IconClockStar,
     href: "https://snapshot.vitruveo.ai",
