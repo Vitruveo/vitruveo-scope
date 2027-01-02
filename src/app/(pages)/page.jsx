@@ -1,8 +1,6 @@
 "use client";
 import React from "react";
 import PageContainer from "@/app/(pages)/components/container/PageContainer";
-import VibeSale from "@/app/(pages)/components/promo/VibeSale";
-import ViberatorBanner from "@/app/(pages)/components/promo/ViberatorBanner";
 import Link from "next/link";
 
 import { Typography, Box, Grid, Chip } from "@mui/material";
@@ -108,12 +106,6 @@ const pillars = [
 export default function Dashboard() {
   return (
     <PageContainer title="VTRU Scope" description="VTRU Scope by Vitruveo">
-      {/* VIBErator */}
-      <ViberatorBanner sx={{ mt: { xs: 2, md: 3 } }} />
-
-      {/* VIBE sale */}
-      <VibeSale />
-
       {/* Hero */}
       <Box
         sx={{

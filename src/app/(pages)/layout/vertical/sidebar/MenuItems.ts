@@ -26,7 +26,6 @@ import {
   IconIdBadge,
   IconBox,
   IconTicketOff,
-  IconAperture,
   IconClockStar,
   IconClockStop,
   IconBrush,
@@ -38,7 +37,6 @@ import {
   IconGraph,
   IconCoinFilled,
   IconBuildingBridge,
-  IconCurrencyDollar,
 } from "@tabler/icons-react";
 
 const Menuitems: MenuitemsType[] = [
@@ -76,16 +74,9 @@ const Menuitems: MenuitemsType[] = [
   },
   {
     id: uniqueId(),
-    title: "VTRU Bridge",
+    title: "Bridge",
     icon: IconBuildingBridge,
-    href: "/bridge/vtru",
-    chipColor: "secondary",
-  },
-  {
-    id: uniqueId(),
-    title: "USDT Bridge",
-    icon: IconCurrencyDollar,
-    href: "/bridge/usdt",
+    href: "/bridge",
     chipColor: "secondary",
   },
   {
@@ -196,13 +187,6 @@ const Menuitems: MenuitemsType[] = [
 
   //   ]
   // },
-  {
-    id: uniqueId(),
-    title: "Reflect",
-    icon: IconAperture,
-    href: "/reflect",
-    chipColor: "secondary",
-  },
   {
     id: uniqueId(),
     title: "Recover Funds",

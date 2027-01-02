@@ -21,6 +21,10 @@
 //
 // Callers that show each leg separately use start(), notarize() and finish() in that order instead of bridge().
 //
+// Partial transfers (interrupted after the lock/burn, or notarized but not received):
+//   await bridge.finishPartial();                    // finishes the furthest-along unfinished transfer
+//   await bridge.finishPartial(item);                // or the one a status() item describes (receipt, escrow, swap)
+//
 // VUSD swaps (token "USDT"), relayed by the bridge so the user signs only the first transaction:
 //   USDT (BSC) -> VUSD:  await bridge.start({ from: BSC_CHAIN_ID, amount, via: "vusd" }); await bridge.toVusd();
 //   VUSD -> USDT (BSC):  const tx = await bridge.start({ from: VITRUVEO_CHAIN_ID, amount, via: "vusd" });
@@ -285,6 +289,29 @@ export function createBridge({ token = "VTRU", apiBase = "", account, provider, 
     toVusd: action(() => relay({ action: "to_vusd" }, "The bridge is delivering your VUSD on Vitruveo…")),
     fromVusd: action((redeemTx) => relay({ action: "from_vusd", redeemTx }, "The bridge is delivering your USDT on BSC…")),
     resumeSwap: action((id) => relay({ action: "resume", id }, "The bridge is finishing your swap…")),
+
+    // Finish a transfer left part way, whatever stage it stopped at: receive an issued receipt, notarize and
+    // receive an open escrow, or let the relayer finish an interrupted VUSD swap. Target one with a status()
+    // item or { kind, receiptId, swapId }; with no target it picks a receipt first, then the escrow, then a swap.
+    // Returns { kind: "receipt" | "escrow" | "swap", hash?, swap? }.
+    finishPartial: action(async (target = {}) => {
+      const kind = target.kind ?? (target.swapId ? "swap" : target.receiptId ? "receipt" : null);
+      const finishSwap = async (id) => ({
+        kind: "swap",
+        swap: await relay({ action: "resume", id }, "The bridge is finishing your swap…"),
+      });
+      if (kind === "swap" && target.swapId) return finishSwap(target.swapId);
+      if (kind === "receipt" && target.receiptId) return { kind: "receipt", hash: await finishReceipt({ id: target.receiptId }) };
+
+      const s = await api(`/status?token=${token}&account=${account}`);
+      if ((!kind || kind === "receipt") && s.receipt) return { kind: "receipt", hash: await finishReceipt(s.receipt) };
+      if ((!kind || kind === "escrow") && s.escrow) {
+        return { kind: "escrow", hash: await finishReceipt(await notarize(s.escrow.sourceChainId)) };
+      }
+      const sw = (!kind || kind === "swap") && s.items.find((i) => i.kind === "swap");
+      if (sw) return finishSwap(sw.swapId);
+      throw new Error(`No unfinished ${token} transfer to finish`);
+    }),
 
     // Refund the open escrow on its source chain.
     cancel: action(async () => {

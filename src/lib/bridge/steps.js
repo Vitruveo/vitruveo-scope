@@ -12,6 +12,9 @@ const busdt = new ethers.Interface(TOKENS.USDT.abi);
 const erc20 = new ethers.Interface(ERC20_ABI);
 const vusdIface = new ethers.Interface(VUSD_ABI);
 const hex = (v) => ethers.toQuantity(BigInt(v));
+// USDT approvals are for the max amount, so a wallet approves each bridge contract once instead of every transfer.
+// Both contracts are immutable and only pull USDT from msg.sender (the VTRU claim is capped by maxFeeUsdt).
+const APPROVE_ALL = ethers.MaxUint256;
 const USDT_BRIDGE = TOKENS.USDT.address;
 
 const allowance = (owner, spender) =>
@@ -34,7 +37,7 @@ export async function startSteps(fromChainId, amount, token = "VTRU", account, v
       const bridge = USDT_BRIDGE[BSC_CHAIN_ID];
       const steps = [];
       if ((await allowance(account, bridge)) < amount) {
-        steps.push({ label: "Approve USDT", chainId: BSC_CHAIN_ID, tx: { to: USDT_BSC, data: erc20.encodeFunctionData("approve", [bridge, amount]), value: "0x0" } });
+        steps.push({ label: "Approve USDT", chainId: BSC_CHAIN_ID, tx: { to: USDT_BSC, data: erc20.encodeFunctionData("approve", [bridge, APPROVE_ALL]), value: "0x0" } });
       }
       steps.push({ label: "Lock USDT", chainId: BSC_CHAIN_ID, tx: { to: bridge, data: busdt.encodeFunctionData("lockUSDT", [amount]), value: "0x0" } });
       return steps;
@@ -62,7 +65,7 @@ export async function finishSteps(r) {
     const { maxFeeUsdt } = await forwardFee(BigInt(r.amount));
     const steps = [];
     if (maxFeeUsdt > 0n && (await allowance(r.account, BSC_VTRU)) < maxFeeUsdt) {
-      steps.push({ label: "Approve USDT fee", chainId: BSC_CHAIN_ID, tx: { to: USDT_BSC, data: erc20.encodeFunctionData("approve", [BSC_VTRU, maxFeeUsdt]), value: "0x0" } });
+      steps.push({ label: "Approve USDT fee", chainId: BSC_CHAIN_ID, tx: { to: USDT_BSC, data: erc20.encodeFunctionData("approve", [BSC_VTRU, APPROVE_ALL]), value: "0x0" } });
     }
     steps.push({
       label: "Claim VTRU",
